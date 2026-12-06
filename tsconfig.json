@@ -3,7 +3,6 @@
     "module": "commonjs",
     "target": "es5",
     "strict": true,
-    "noImplicitAny": false,
     "skipLibCheck": true,
     "sourceMap": true,
     "baseUrl": "./",

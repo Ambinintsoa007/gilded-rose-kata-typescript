@@ -6,15 +6,15 @@ import { Item } from './item';
  * (the daily loss is applied a second time after the sell-by date).
  */
 export class DegradingItemUpdater extends BaseItemUpdater {
-  constructor(private readonly dailyRate: number) {
+  constructor(private readonly qualityLossPerDay: number) {
     super();
   }
 
   protected updateQualityForTheDay(item: Item): void {
-    BaseItemUpdater.decreaseQuality(item, this.dailyRate);
+    BaseItemUpdater.decreaseQuality(item, this.qualityLossPerDay);
   }
 
   protected updateQualityOnceExpired(item: Item): void {
-    BaseItemUpdater.decreaseQuality(item, this.dailyRate);
+    BaseItemUpdater.decreaseQuality(item, this.qualityLossPerDay);
   }
 }

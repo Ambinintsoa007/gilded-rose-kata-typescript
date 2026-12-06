@@ -9,14 +9,23 @@ export class GildedRose {
   private readonly updaterFactory = new ItemUpdaterFactory();
 
   constructor(items: Array<Item> = []) {
+    if (!Array.isArray(items)) {
+      throw new TypeError('items must be an array');
+    }
+
     this.items = items;
   }
 
   updateQuality(): Array<Item> {
     for (const item of this.items) {
-      this.updaterFactory.updaterFor(item).update(item);
+      this.updateItem(item);
     }
 
     return this.items;
+  }
+
+  private updateItem(item: Item): void {
+    const updater = this.updaterFactory.updaterFor(item);
+    updater.update(item);
   }
 }

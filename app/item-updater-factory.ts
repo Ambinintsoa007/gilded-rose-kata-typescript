@@ -6,7 +6,7 @@ import { ItemUpdater } from './item-updater';
 import {
   AGED_BRIE,
   BACKSTAGE_PASSES,
-  NORMAL_DAILY_QUALITY_DEGRADATION,
+  NORMAL_QUALITY_LOSS_PER_DAY,
   SULFURAS,
 } from './item-rules';
 import { SulfurasUpdater } from './sulfuras-updater';
@@ -15,17 +15,29 @@ import { SulfurasUpdater } from './sulfuras-updater';
  * Chooses the {@link ItemUpdater} matching an item.
  */
 export class ItemUpdaterFactory {
-  private static readonly UPDATERS_BY_NAME: Readonly<Record<string, ItemUpdater>> = {
+  private static readonly UPDATERS_BY_NAME: Readonly<Record<string, ItemUpdater>> = Object.freeze({
     [AGED_BRIE]: new AgedBrieUpdater(),
     [SULFURAS]: new SulfurasUpdater(),
     [BACKSTAGE_PASSES]: new BackstagePassUpdater(),
-  };
+  });
 
   private static readonly DEFAULT_UPDATER: ItemUpdater = new DegradingItemUpdater(
-    NORMAL_DAILY_QUALITY_DEGRADATION,
+    NORMAL_QUALITY_LOSS_PER_DAY,
   );
 
   updaterFor(item: Item): ItemUpdater {
+    if (item === null || item === undefined) {
+      throw new TypeError('item must not be null or undefined');
+    }
+
+    if (item.name === null || item.name === undefined) {
+      throw new TypeError('item name must not be null or undefined');
+    }
+
+    if (typeof item.name !== 'string') {
+      throw new TypeError('item name must be a string');
+    }
+
     return ItemUpdaterFactory.UPDATERS_BY_NAME[item.name] ?? ItemUpdaterFactory.DEFAULT_UPDATER;
   }
 }

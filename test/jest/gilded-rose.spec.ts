@@ -156,4 +156,36 @@ describe('Gilded Rose', () => {
       expect(item.quality).toBe(20);
     });
   });
+
+  describe('invalid input', () => {
+    it('rejects a null inventory at construction', () => {
+      expect(() => new GildedRose(null as unknown as Array<Item>)).toThrow(TypeError);
+    });
+
+    it('rejects a non-array inventory at construction', () => {
+      expect(() => new GildedRose('not an array' as unknown as Array<Item>)).toThrow(
+        'items must be an array',
+      );
+    });
+
+    it('rejects a null item', () => {
+      const gildedRose = new GildedRose([null as unknown as Item]);
+
+      expect(() => gildedRose.updateQuality()).toThrow('item must not be null or undefined');
+    });
+
+    it('rejects an item without a name', () => {
+      const gildedRose = new GildedRose([new Item(null as unknown as string, 5, 10)]);
+
+      expect(() => gildedRose.updateQuality()).toThrow(
+        'item name must not be null or undefined',
+      );
+    });
+
+    it('rejects an item whose name is not a string', () => {
+      const gildedRose = new GildedRose([new Item(42 as unknown as string, 5, 10)]);
+
+      expect(() => gildedRose.updateQuality()).toThrow('item name must be a string');
+    });
+  });
 });
