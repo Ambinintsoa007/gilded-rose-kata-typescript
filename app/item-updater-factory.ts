@@ -6,6 +6,8 @@ import { ItemUpdater } from './item-updater';
 import {
   AGED_BRIE,
   BACKSTAGE_PASSES,
+  CONJURED_PREFIX,
+  CONJURED_QUALITY_LOSS_PER_DAY,
   NORMAL_QUALITY_LOSS_PER_DAY,
   SULFURAS,
 } from './item-rules';
@@ -25,6 +27,10 @@ export class ItemUpdaterFactory {
     NORMAL_QUALITY_LOSS_PER_DAY,
   );
 
+  private static readonly CONJURED_UPDATER: ItemUpdater = new DegradingItemUpdater(
+    CONJURED_QUALITY_LOSS_PER_DAY,
+  );
+
   updaterFor(item: Item): ItemUpdater {
     if (item === null || item === undefined) {
       throw new TypeError('item must not be null or undefined');
@@ -38,6 +44,13 @@ export class ItemUpdaterFactory {
       throw new TypeError('item name must be a string');
     }
 
-    return ItemUpdaterFactory.UPDATERS_BY_NAME[item.name] ?? ItemUpdaterFactory.DEFAULT_UPDATER;
+    const updater = ItemUpdaterFactory.UPDATERS_BY_NAME[item.name];
+    if (updater !== undefined) {
+      return updater;
+    }
+
+    return item.name.startsWith(CONJURED_PREFIX)
+      ? ItemUpdaterFactory.CONJURED_UPDATER
+      : ItemUpdaterFactory.DEFAULT_UPDATER;
   }
 }
