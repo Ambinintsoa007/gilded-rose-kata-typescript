@@ -3,6 +3,7 @@ import { compilerOptions } from './tsconfig.json'
 
 export default {
   roots: ['<rootDir>/app', '<rootDir>/test/jest'],
+  testMatch: ['<rootDir>/test/jest/**/*.spec.ts'],
   collectCoverage: true,
   coverageDirectory: 'coverage',
   coverageProvider: 'v8',

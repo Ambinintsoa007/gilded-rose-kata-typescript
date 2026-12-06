@@ -1,54 +1,42 @@
-import { Item, GildedRose } from '@/gilded-rose';
+import { GildedRose, Item } from '@/gilded-rose';
 
-/**
- * This unit test uses [Jest Snapshot](https://goo.gl/fbAQLP).
- * 
- * There are two test cases here with different styles:
- * <li>"foo" is more similar to the unit test from the 'Java' version
- * <li>"thirtyDays" is more similar to the TextTest from the 'Java' version
- *
- * I suggest choosing one style to develop and deleting the other.
- */
+const HISTORICAL_INVENTORY = [
+  { name: '+5 Dexterity Vest', sellIn: 10, quality: 20 },
+  { name: 'Aged Brie', sellIn: 2, quality: 0 },
+  { name: 'Elixir of the Mongoose', sellIn: 5, quality: 7 },
+  { name: 'Sulfuras, Hand of Ragnaros', sellIn: 0, quality: 80 },
+  { name: 'Sulfuras, Hand of Ragnaros', sellIn: -1, quality: 80 },
+  { name: 'Backstage passes to a TAFKAL80ETC concert', sellIn: 15, quality: 20 },
+  { name: 'Backstage passes to a TAFKAL80ETC concert', sellIn: 10, quality: 49 },
+  { name: 'Backstage passes to a TAFKAL80ETC concert', sellIn: 5, quality: 49 },
+];
+const NUMBER_OF_DAYS = 30;
 
-describe('Gilded Rose Approval', () => {
+function simulateHistoricalInventory(): string {
+  const items = HISTORICAL_INVENTORY.map(
+    ({ name, sellIn, quality }) => new Item(name, sellIn, quality),
+  );
+  const gildedRose = new GildedRose(items);
+  const output: string[] = [];
 
-  let gameConsoleOutput: string;
-  let originalConsoleLog: (message: any) => void;
-  let originalProcessArgv: string[]
-
-  function gameConsoleLog(msg: string) {
-    if (msg) {
-      gameConsoleOutput += msg;
+  for (let day = 0; day <= NUMBER_OF_DAYS; day++) {
+    output.push(`-------- day ${day} --------`);
+    output.push('name, sellIn, quality');
+    for (const item of items) {
+      output.push(`${item.name}, ${item.sellIn}, ${item.quality}`);
     }
-    gameConsoleOutput += "\n";
+    output.push('');
+
+    if (day < NUMBER_OF_DAYS) {
+      gildedRose.updateQuality();
+    }
   }
 
-  beforeEach(() => {
-    // prepare capturing console.log to our own gameConsoleLog.
-    gameConsoleOutput = "";
-    originalConsoleLog = console.log;
-    console.log = gameConsoleLog;
-    originalProcessArgv = process.argv;
-  });
+  return output.join('\n');
+}
 
-  afterEach(() => {
-    // reset original console.log
-    console.log = originalConsoleLog;
-    process.argv = originalProcessArgv;
+describe('Gilded Rose approval', () => {
+  it('matches the historical inventory evolution over thirty days', () => {
+    expect(simulateHistoricalInventory()).toMatchSnapshot();
   });
-
-  it('should foo', () => {
-    const gildedRose = new GildedRose([new Item('foo', 0, 0)]);
-    const items = gildedRose.updateQuality();
-  
-    expect(items).toMatchSnapshot();
-  });
-
-  it('should thirtyDays', () => {
-    process.argv = ["<node>", "<script", "30"];
-    require('../golden-master-text-test.ts');
-       
-    expect(gameConsoleOutput).toMatchSnapshot();
-  });
-
 });
